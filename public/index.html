@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DzatAi Style Studio — Try it on before you buy it</title>
+  <meta name="description" content="Virtual fitting room built on the Clothsy AI try-on API. Upload your photo, pick a garment, and see yourself wearing it before you buy.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">Dzat<span>Ai</span> <em>Style Studio</em></a>
+      <span id="modeBadge" class="badge badge-demo">Checking mode…</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Try it on <em>before</em> you buy it.</h1>
+      <p class="lede">Upload your photo, pick a garment, and see yourself wearing it — powered by the
+        <strong>Clothsy AI try-on API</strong>. Fewer surprises, fewer returns, outfits that actually fit your life.</p>
+      <div class="hero-stats">
+        <div><strong>8</strong><span>garments in the demo rack</span></div>
+        <div><strong>&lt;30s</strong><span>per try-on, usually</span></div>
+        <div><strong>0</strong><span>photos stored on our server</span></div>
+      </div>
+    </section>
+
+    <!-- STEP 1 — YOUR PHOTO -->
+    <section class="card" id="step-photo">
+      <h2><span class="step">1</span> Your photo</h2>
+      <p class="hint">A clear, front-facing, well-lit photo works best. Only photos of adults, and only
+        with the person's consent. Your photo is sent to Clothsy to generate the try-on and is
+        <strong>not stored</strong> on our server.</p>
+      <div class="photo-row">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="photoInput" accept="image/jpeg,image/png" hidden>
+          <span class="dz-icon">＋</span>
+          <span class="dz-text">Drop your photo here or <u>choose a file</u></span>
+          <span class="dz-sub">JPEG or PNG, up to 4 MB</span>
+        </label>
+        <div class="photo-preview" id="photoPreview">
+          <p class="empty-note">No photo yet — or try a demo model:</p>
+          <div class="model-picks">
+            <button type="button" class="model-pick" data-model="woman">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop" alt="Demo model — woman">
+              <span>Demo model · woman</span>
+            </button>
+            <button type="button" class="model-pick" data-model="man">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80&auto=format&fit=crop" alt="Demo model — man">
+              <span>Demo model · man</span>
+            </button>
+          </div>
+          <p class="fineprint">Demo models are stock photos (Unsplash), used only to preview the experience.</p>
+        </div>
+      </div>
+      <label class="consent">
+        <input type="checkbox" id="consentBox">
+        <span>I am an adult, this is my photo (or I have the person's consent), and I agree to it being
+          processed by Clothsy to generate the try-on.</span>
+      </label>
+    </section>
+
+    <!-- STEP 2 — PICK A GARMENT -->
+    <section class="card" id="step-garment">
+      <h2><span class="step">2</span> Pick a garment</h2>
+      <p class="hint">From the demo rack — or upload a photo of a garment you already own.</p>
+
+      <details class="fit-quiz">
+        <summary>Fit check — get a size suggestion</summary>
+        <div class="quiz-grid">
+          <label>Height
+            <select id="quizHeight">
+              <option value="">Select…</option>
+              <option value="short">Under 160 cm</option>
+              <option value="mid">160–175 cm</option>
+              <option value="tall">Over 175 cm</option>
+            </select>
+          </label>
+          <label>Build
+            <select id="quizBuild">
+              <option value="">Select…</option>
+              <option value="slim">Slim</option>
+              <option value="regular">Regular</option>
+              <option value="broad">Broad</option>
+            </select>
+          </label>
+          <label>Fit preference
+            <select id="quizFit">
+              <option value="">Select…</option>
+              <option value="fitted">Fitted</option>
+              <option value="regular">Regular</option>
+              <option value="relaxed">Relaxed</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint" id="sizeHint">Fill in the three fields and your suggested size appears on every garment.</p>
+      </details>
+
+      <div class="rack" id="rack"><!-- garments rendered by app.js --></div>
+
+      <div class="own-garment">
+        <label class="upload-btn">
+          <input type="file" id="garmentInput" accept="image/jpeg,image/png" hidden>
+          Or upload your own garment photo
+        </label>
+        <span id="ownGarmentName" class="fineprint"></span>
+      </div>
+    </section>
+
+    <!-- STEP 3 — RESULT -->
+    <section class="card" id="step-result">
+      <h2><span class="step">3</span> Your look</h2>
+      <div id="resultEmpty" class="result-empty">
+        <p>Your try-on result appears here. Pick a garment above and press <strong>Try it on</strong>.</p>
+      </div>
+      <div id="resultBusy" class="result-busy" hidden>
+        <div class="spinner"></div>
+        <p id="busyText">Starting your try-on…</p>
+        <p class="fineprint">Most try-ons finish in under 30 seconds.</p>
+      </div>
+      <div id="resultView" hidden>
+        <div id="demoBanner" class="demo-banner" hidden>
+          <strong>Demo mode.</strong> No Clothsy API key is configured, so this is a preview of your
+          photo — not a real try-on. Set <code>CLOTHSY_API_KEY</code> on the server for live results.
+        </div>
+        <div class="compare" id="compare">
+          <img id="imgBefore" alt="Your original photo">
+          <img id="imgAfter" alt="Try-on result">
+          <div class="compare-label left">Before</div>
+          <div class="compare-label right">After</div>
+        </div>
+        <input type="range" id="compareSlider" min="0" max="100" value="50" aria-label="Compare before and after">
+        <p class="result-meta" id="resultMeta"></p>
+        <p class="fineprint">Try-on image generated with the Clothsy AI try-on API. AI-generated imagery.</p>
+        <div class="result-actions">
+          <button type="button" class="btn primary" id="saveLookBtn">Save to lookbook</button>
+          <button type="button" class="btn" id="downloadBtn">Download result</button>
+          <button type="button" class="btn ghost" id="tryAnotherBtn">Try another garment</button>
+        </div>
+        <div class="save-look" id="saveLookBox" hidden>
+          <label>Occasion
+            <select id="lookOccasion">
+              <option>Everyday</option>
+              <option>Work</option>
+              <option>Date night</option>
+              <option>Weekend</option>
+              <option>Formal</option>
+            </select>
+          </label>
+          <button type="button" class="btn primary" id="confirmSaveBtn">Save look</button>
+          <span id="saveMsg" class="fineprint"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOOKBOOK -->
+    <section class="card" id="lookbook">
+      <h2>Your lookbook</h2>
+      <p class="hint">Looks you save live in your browser (local storage) — nothing leaves your device.
+        Build a capsule wardrobe from pieces you already own.</p>
+      <div class="looks" id="looks"><!-- saved looks rendered by app.js --></div>
+      <p class="fineprint" id="looksEmpty">No saved looks yet. Try something on and save it here.</p>
+    </section>
+
+    <footer class="footer">
+      <p><strong>DzatAi Style Studio</strong> — built for HackTheFashion Global'26 (Try-On Commerce track).</p>
+      <p class="fineprint">Try-on images are generated with the Clothsy AI try-on API
+        (<a href="https://clothsyai.fabricvton.com/docs/api/">docs</a>). Photos you upload are sent to
+        Clothsy only to generate your try-on and are not stored on this server. Garment and model photos
+        are stock images from Unsplash. Only use photos of adults, with consent.</p>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
